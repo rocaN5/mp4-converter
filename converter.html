@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFmpeg Конвертер — Тёмная тема</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0c0f;
+            color: #e4e6eb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #1a1d21;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2f343a;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #9f7aea, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #9aa5b5;
+            margin-bottom: 32px;
+            font-size: 1rem;
+            border-bottom: 1px solid #2f343a;
+            padding-bottom: 20px;
+        }
+        
+        .dropzone {
+            border: 2px dashed #3f4752;
+            border-radius: 20px;
+            padding: 48px 24px;
+            text-align: center;
+            background: #13161b;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+        
+        .dropzone:hover, .dropzone.dragover {
+            border-color: #9f7aea;
+            background: #1e2329;
+        }
+        
+        .dropzone svg {
+            width: 64px;
+            height: 64px;
+            stroke: #9f7aea;
+            margin-bottom: 16px;
+        }
+        
+        .dropzone p {
+            font-size: 1.2rem;
+            color: #cbd5e0;
+        }
+        
+        .dropzone small {
+            color: #6f7c8f;
+            font-size: 0.9rem;
+        }
+        
+        .file-info {
+            background: #13161b;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #2f343a;
+        }
+        
+        .file-info h3 {
+            color: #9f7aea;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .file-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #a0b3cc;
+        }
+        
+        .filename {
+            font-weight: 500;
+            word-break: break-all;
+            max-width: 70%;
+        }
+        
+        .filesize {
+            background: #1f2937;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #cbd5e0;
+        }
+        
+        .options {
+            background: #13161b;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #2f343a;
+        }
+        
+        .option-group {
+            margin-bottom: 20px;
+        }
+        
+        .option-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b7c9e2;
+            font-weight: 500;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #1f2937;
+            border: 1px solid #3f4752;
+            border-radius: 12px;
+            color: #e4e6eb;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        
+        select:hover, input:hover {
+            border-color: #9f7aea;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #9f7aea;
+            box-shadow: 0 0 0 3px rgba(159, 122, 234, 0.2);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            accent-color: #9f7aea;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #9f7aea, #667eea);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #4a5568;
+        }
+        
+        .progress-container {
+            background: #13161b;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #2f343a;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #2d3748;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #9f7aea, #667eea);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #b7c9e2;
+            font-family: monospace;
+        }
+        
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #6f7c8f;
+            font-size: 0.9rem;
+        }
+        
+        .footer a {
+            color: #9f7aea;
+            text-decoration: none;
+        }
+        
+        .error {
+            color: #fc8181;
+            background: #2d1a1a;
+            border: 1px solid #742a2a;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        
+        .success {
+            color: #9ae6b4;
+            background: #1a2b1f;
+            border: 1px solid #22543d;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        
+        .download-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #9f7aea;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border: 1px solid #9f7aea;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .download-link:hover {
+            background: #9f7aea;
+            color: #0a0c0f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FFmpeg Converter</h1>
+        <div class="subtitle">Конвертируй видео в MP4 прямо в браузере — локально и безопасно</div>
+        
+        <!-- Область для перетаскивания -->
+        <div class="dropzone" id="dropzone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <p>Перетащи видео сюда или кликни для выбора</p>
+            <small>Поддерживаются: MP4, AVI, MOV, MKV, WebM, FLV</small>
+            <input type="file" id="fileInput" accept="video/*" style="display: none;">
+        </div>
+        
+        <!-- Информация о файле (скрыта по умолчанию) -->
+        <div class="file-info" id="fileInfo" style="display: none;">
+            <h3>Выбранный файл</h3>
+            <div class="file-details">
+                <span class="filename" id="fileName"></span>
+                <span class="filesize" id="fileSize"></span>
+            </div>
+        </div>
+        
+        <!-- Настройки конвертации -->
+        <div class="options">
+            <div class="option-group">
+                <label>Видео кодек</label>
+                <select id="videoCodec">
+                    <option value="libx264">H.264 (лучшая совместимость)</option>
+                    <option value="libx265">H.265/HEVC (меньший размер)</option>
+                    <option value="libvpx-vp9">VP9 (для Web)</option>
+                </select>
+            </div>
+            
+            <div class="option-group">
+                <label>Качество видео</label>
+                <select id="quality">
+                    <option value="23">Высокое (CRF 23)</option>
+                    <option value="28">Среднее (CRF 28)</option>
+                    <option value="33">Низкое (CRF 33)</option>
+                </select>
+            </div>
+            
+            <div class="option-group">
+                <label>Аудио битрейт</label>
+                <select id="audioBitrate">
+                    <option value="128k">128 kbps (стандарт)</option>
+                    <option value="192k">192 kbps (хорошее)</option>
+                    <option value="256k">256 kbps (отличное)</option>
+                    <option value="320k">320 kbps (максимум)</option>
+                </select>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="copyAudio" checked>
+                <label for="copyAudio">Копировать аудио без перекодирования (быстрее)</label>
+            </div>
+        </div>
+        
+        <!-- Кнопка конвертации -->
+        <button class="button" id="convertBtn" disabled>Выбери видео для конвертации</button>
+        
+        <!-- Прогресс конвертации (скрыт по умолчанию) -->
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+        
+        <!-- Сообщения об ошибках/успехе -->
+        <div id="messages"></div>
+        
+        <div class="footer">
+            ⚡ Работает на <a href="https://ffmpeg.org/" target="_blank">FFmpeg</a> через WebAssembly | Все данные остаются на твоём устройстве
+        </div>
+    </div>
+
+    <!-- Загружаем FFmpeg WASM -->
+    <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+    
+    <script>
+        const { createFFmpeg, fetchFile } = FFmpeg;
+        
+        // Инициализация FFmpeg
+        const ffmpeg = createFFmpeg({ 
+            log: true,
+            corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
+        });
+        
+        // DOM элементы
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const convertBtn = document.getElementById('convertBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const messages = document.getElementById('messages');
+        const videoCodec = document.getElementById('videoCodec');
+        const quality = document.getElementById('quality');
+        const audioBitrate = document.getElementById('audioBitrate');
+        const copyAudio = document.getElementById('copyAudio');
+        
+        let selectedFile = null;
+        
+        // Drag & Drop обработчики
+        dropzone.addEventListener('click', () => fileInput.click());
+        
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+        
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+        
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+        
+        // Обработка выбранного файла
+        function handleFile(file) {
+            selectedFile = file;
+            
+            // Показываем информацию о файле
+            fileName.textContent = file.name;
+            fileSize.textContent = formatBytes(file.size);
+            fileInfo.style.display = 'block';
+            
+            // Активируем кнопку
+            convertBtn.disabled = false;
+            convertBtn.textContent = '🚀 Конвертировать в MP4';
+            
+            // Очищаем сообщения
+            messages.innerHTML = '';
+        }
+        
+        // Форматирование размера файла
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Конвертация
+        convertBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            try {
+                // Показываем прогресс
+                progressContainer.style.display = 'block';
+                convertBtn.disabled = true;
+                messages.innerHTML = '';
+                
+                // Загружаем FFmpeg если ещё не загружен
+                if (!ffmpeg.isLoaded()) {
+                    updateProgress('Загрузка FFmpeg...', 10);
+                    await ffmpeg.load();
+                }
+                
+                updateProgress('Загрузка видео...', 20);
+                
+                // Загружаем файл в виртуальную файловую систему FFmpeg
+                ffmpeg.FS('writeFile', 'input', await fetchFile(selectedFile));
+                
+                updateProgress('Конвертация...', 40);
+                
+                // Формируем команду FFmpeg
+                let outputFileName = 'output.mp4';
+                let args = ['-i', 'input'];
+                
+                // Видео кодек и качество
+                args.push('-c:v', videoCodec.value);
+                args.push('-crf', quality.value);
+                
+                // Аудио
+                if (copyAudio.checked) {
+                    args.push('-c:a', 'copy');
+                } else {
+                    args.push('-c:a', 'aac');
+                    args.push('-b:a', audioBitrate.value);
+                }
+                
+                // Дополнительные параметры для совместимости
+                args.push('-movflags', '+faststart');
+                args.push('-y', outputFileName);
+                
+                console.log('Команда FFmpeg:', args.join(' '));
+                
+                // Запускаем конвертацию
+                await ffmpeg.run(...args);
+                
+                updateProgress('Финализация...', 90);
+                
+                // Читаем результат
+                const data = ffmpeg.FS('readFile', outputFileName);
+                
+                updateProgress('Готово!', 100);
+                
+                // Создаём ссылку для скачивания
+                const blob = new Blob([data.buffer], { type: 'video/mp4' });
+                const url = URL.createObjectURL(blob);
+                
+                messages.innerHTML = `
+                    <div class="success">
+                        ✅ Конвертация завершена!
+                        <br>
+                        <a href="${url}" download="converted_${selectedFile.name.replace(/\.[^/.]+$/, '')}.mp4" class="download-link">
+                            ⬇️ Скачать MP4 (${formatBytes(blob.size)})
+                        </a>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('Ошибка:', error);
+                messages.innerHTML = `
+                    <div class="error">
+                        ❌ Ошибка: ${error.message}
+                    </div>
+                `;
+            } finally {
+                convertBtn.disabled = false;
+                convertBtn.textContent = '🔄 Конвертировать другой файл';
+            }
+        });
+        
+        // Обновление прогресса
+        function updateProgress(message, percent) {
+            progressFill.style.width = percent + '%';
+            progressText.textContent = message + ' ' + percent + '%';
+        }
+        
+        // Отслеживаем прогресс от FFmpeg
+        ffmpeg.setProgress(({ ratio }) => {
+            const percent = Math.round(ratio * 100);
+            if (percent > 10 && percent < 90) {
+                updateProgress('Конвертация...', percent);
+            }
+        });
+        
+        // Логи для отладки
+        ffmpeg.setLogger(({ type, message }) => {
+            if (type === 'fferr') {
+                console.log('FFmpeg:', message);
+            }
+        });
+    </script>
+</body>
+</html>
